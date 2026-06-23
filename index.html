@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyView — Weather Forecast</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div class="app-wrap">
+
+    <header>
+      <div class="logo">
+        <span class="logo-icon">🌤</span>
+        <span class="logo-text">Sky<span>View</span></span>
+      </div>
+      <div class="header-time" id="headerTime"></div>
+    </header>
+
+    <div class="search-section">
+      <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Search any city worldwide…" autocomplete="off"
+          spellcheck="false" />
+        <button onclick="searchWeather()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          Search
+        </button>
+      </div>
+      <div class="quick-pills">
+        <span style="font-size:12px;color:var(--sky-muted);align-self:center;padding-left:4px;">Popular:</span>
+        <button class="pill" onclick="searchCity('Karachi')">🇵🇰 Karachi</button>
+        <button class="pill" onclick="searchCity('Lahore')">🇵🇰 Lahore</button>
+        <button class="pill" onclick="searchCity('Hyderabad, Pakistan')">🇵🇰 Hyderabad</button>
+        <button class="pill" onclick="searchCity('Dadu, Pakistan')">🇵🇰 Dadu</button>
+        <button class="pill" onclick="searchCity('London')">🇬🇧 London</button>
+        <button class="pill" onclick="searchCity('New York')">🇺🇸 New York</button>
+        <button class="pill" onclick="searchCity('Tokyo')">🇯🇵 Tokyo</button>
+        <button class="pill" onclick="searchCity('Dubai')">🇦🇪 Dubai</button>
+        <button class="pill" onclick="searchCity('Paris')">🇫🇷 Paris</button>
+      </div>
+      <div class="status-bar" id="statusBar"></div>
+    </div>
+
+    <div class="loading-wrap" id="loadingWrap">
+      <div class="spinner"></div>
+      <span>Fetching live weather data…</span>
+    </div>
+
+    <div id="results">
+
+      <div class="main-card animate-in">
+        <div class="location-row">
+          <div>
+            <div class="city-display" id="cityDisplay">—</div>
+            <div class="city-country" id="cityCountry">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span id="cityCountryText">—</span>
+            </div>
+          </div>
+          <div class="unit-toggle">
+            <button id="btnC" class="active" onclick="switchUnit('C')">°C</button>
+            <button id="btnF" onclick="switchUnit('F')">°F</button>
+          </div>
+        </div>
+        <div class="local-time" id="localTime"></div>
+
+        <div class="temp-condition-row">
+          <div class="big-emoji" id="bigEmoji">☀️</div>
+          <div class="temp-block">
+            <div class="temp-big" id="tempBig">—</div>
+            <div class="condition-text" id="conditionText">—</div>
+            <div class="feels-like" id="feelsLike"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M2 12h20" />
+              </svg>
+              Humidity
+            </div>
+            <div class="stat-value" id="humidity">—<span class="stat-unit">%</span></div>
+            <div class="stat-bar">
+              <div class="stat-bar-fill" id="humBar" style="background:var(--sky-cool);width:0%"></div>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+                <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+              </svg>
+              Wind speed
+            </div>
+            <div class="stat-value" id="windStat">—</div>
+            <div class="stat-bar">
+              <div class="stat-bar-fill" id="windBar" style="background:var(--sky-accent);width:0%"></div>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              Visibility
+            </div>
+            <div class="stat-value" id="visibility">—<span class="stat-unit"> km</span></div>
+            <div class="stat-bar">
+              <div class="stat-bar-fill" id="visBar" style="background:var(--sky-accent2);width:0%"></div>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4l3 3" />
+              </svg>
+              Pressure
+            </div>
+            <div class="stat-value" id="pressure">—<span class="stat-unit"> hPa</span></div>
+            <div class="stat-bar">
+              <div class="stat-bar-fill" id="pressBar" style="background:var(--sky-gold);width:0%"></div>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              UV index
+            </div>
+            <div class="stat-value" id="uvIndex">—</div>
+            <div class="stat-bar">
+              <div class="stat-bar-fill" id="uvBar" style="background:var(--sky-warm);width:0%"></div>
+            </div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              </svg>
+              Cloud cover
+            </div>
+            <div class="stat-value" id="cloudCover">—<span class="stat-unit">%</span></div>
+            <div class="stat-bar">
+              <div class="stat-bar-fill" id="cloudBar" style="background:rgba(255,255,255,0.4);width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel animate-in delay-1" style="margin-bottom:16px;">
+        <div class="panel-title">Hourly forecast</div>
+        <div class="hourly-scroll" id="hourlyScroll"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel animate-in delay-2">
+          <div class="panel-title">Wind direction</div>
+          <div class="compass-wrap">
+            <div class="compass">
+              <div class="compass-labels">
+                <span class="cl-n">N</span>
+                <span class="cl-s">S</span>
+                <span class="cl-e">E</span>
+                <span class="cl-w">W</span>
+              </div>
+              <div class="compass-needle" id="compassNeedle" style="display:flex;flex-direction:column;">
+                <div class="needle-n" style="flex:1;background:var(--sky-accent);border-radius:2px 2px 0 0;"></div>
+                <div class="needle-s" style="flex:1;background:rgba(255,255,255,0.2);border-radius:0 0 2px 2px;"></div>
+              </div>
+              <div class="compass-center"
+                style="position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;">
+              </div>
+            </div>
+            <div class="wind-speed-big" id="windBig">—</div>
+            <div class="wind-dir-label" id="windDir">—</div>
+          </div>
+        </div>
+
+        <div class="panel animate-in delay-2">
+          <div class="panel-title">Sun & moon</div>
+          <div class="sun-row" style="margin-bottom:14px;">
+            <div class="sun-block">
+              <div class="sun-icon">🌅</div>
+              <div class="sun-label">Sunrise</div>
+              <div class="sun-time" id="sunrise">—</div>
+            </div>
+            <div class="sun-block">
+              <div class="sun-icon">🌇</div>
+              <div class="sun-label">Sunset</div>
+              <div class="sun-time" id="sunset">—</div>
+            </div>
+          </div>
+          <div class="sun-row">
+            <div class="sun-block">
+              <div class="sun-icon">🌙</div>
+              <div class="sun-label">Moonrise</div>
+              <div class="sun-time" id="moonrise">—</div>
+            </div>
+            <div class="sun-block">
+              <div class="sun-icon">🌑</div>
+              <div class="sun-label">Moonset</div>
+              <div class="sun-time" id="moonset">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel animate-in delay-3" style="margin-bottom:16px;">
+        <div class="panel-title">Precipitation forecast (next 24 hours)</div>
+        <div class="precip-bars" id="precipBars"></div>
+        <div style="font-size:11px;color:var(--sky-muted);margin-top:10px;display:flex;align-items:center;gap:6px;">
+          <div
+            style="width:12px;height:4px;border-radius:2px;background:linear-gradient(to right,var(--sky-accent),var(--sky-cool));">
+          </div>
+          Precipitation probability (%)
+        </div>
+      </div>
+
+      <div class="forecast-panel animate-in delay-4">
+        <div class="panel-title">5-day forecast</div>
+        <div class="forecast-list" id="forecastList"></div>
+      </div>
+
+    </div>
+
+    <footer>
+      <p>Powered by <a href="https://www.weatherapi.com" target="_blank">WeatherAPI.com</a> · Live data refreshed on
+        every search</p>
+      <p style="margin-top:4px;">© 2025 SkyView Weather · Built for accuracy, not guesswork</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
